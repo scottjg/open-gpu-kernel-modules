@@ -1007,6 +1007,8 @@ NV_STATUS  NV_API_CALL  nv_dma_init_sysmem_window_for_fabric_access (nv_state_t 
 void       NV_API_CALL  nv_dma_destroy_sysmem_window_for_fabric_access (nv_state_t *, NvU64, NvU64);
 NvBool     NV_API_CALL  nv_grdma_pci_topology_supported(nv_state_t *, nv_dma_device_t *);
 
+NvBool     NV_API_CALL  nv_dev_is_dma_coherent   (nv_dma_device_t *);
+
 NvS32  NV_API_CALL  nv_start_rc_timer            (nv_state_t *);
 NvS32  NV_API_CALL  nv_stop_rc_timer             (nv_state_t *);
 
