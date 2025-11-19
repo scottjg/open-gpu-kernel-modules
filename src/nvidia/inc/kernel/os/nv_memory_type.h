@@ -31,6 +31,13 @@
 #define NV_MEMORY_UNCACHED           1
 #define NV_MEMORY_WRITECOMBINED      2
 
+/*
+ * RM-internal pseudo type: resolved by memdescSetCpuCacheAttrib() to either
+ * NV_MEMORY_CACHED or NV_MEMORY_UNCACHED, depending on whether the chipset
+ * is I/O cache-coherent. It must never be passed down to the OS layer.
+ */
+#define NV_MEMORY_DEFAULT            6
+
 #define NV_PROTECT_READABLE          1
 #define NV_PROTECT_WRITEABLE         2
 #define NV_PROTECT_READ_WRITE       (NV_PROTECT_READABLE | NV_PROTECT_WRITEABLE)
