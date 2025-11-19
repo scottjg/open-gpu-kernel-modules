@@ -83,14 +83,21 @@ static NV_STATUS nv_dma_map_contig(
     NvU64 *va
 )
 {
+    /*
+     * Do not set DMA_ATTR_SKIP_CPU_SYNC here even if memory is "uncached".
+     * On Arm, we always allocate cacheable pages and then use aliased (vmap)
+     * uncached mappings when necessary. Without explicit flushing right after
+     * allocation, previous stale data in these backing pages could be evicted
+     * at any point and end up clobbering memory that was already written
+     * through the aliased mapping. Note that no flushing will be performed on
+     * cache-coherent hardware.
+     */
     enum dma_data_direction direction = nv_dma_get_direction(dma_map);
 
     *va = dma_map_page_attrs(dma_map->dev, dma_map->pages[0], 0,
                              dma_map->page_count * PAGE_SIZE,
                              direction,
-                             dma_map->dma_attrs |
-                             ((dma_map->cache_type == NV_MEMORY_UNCACHED) ?
-                               DMA_ATTR_SKIP_CPU_SYNC : 0));
+                             dma_map->dma_attrs);
     if (dma_mapping_error(dma_map->dev, *va))
     {
         return NV_ERR_OPERATING_SYSTEM;
@@ -121,7 +128,7 @@ static void nv_dma_unmap_contig(nv_dma_map_t *dma_map)
                          dma_map->page_count * PAGE_SIZE,
                          direction,
                          dma_map->dma_attrs |
-                         ((dma_map->cache_type == NV_MEMORY_UNCACHED) ?
+                         ((dma_map->cache_type != NV_MEMORY_CACHED) ?
                            DMA_ATTR_SKIP_CPU_SYNC : 0));
 }
 
@@ -256,6 +263,7 @@ NV_STATUS nv_map_dma_map_scatterlist(nv_dma_map_t *dma_map)
     NvU64 i;
     enum dma_data_direction direction = nv_dma_get_direction(dma_map);
 
+    /* See the comment in nv_dma_map_contig() */
     NV_FOR_EACH_DMA_SUBMAP(dma_map, submap, i)
     {
         /* Imported SGTs will have already been mapped by the exporter. */
@@ -302,7 +310,10 @@ void nv_unmap_dma_map_scatterlist(nv_dma_map_t *dma_map)
 
         dma_unmap_sg_attrs(dma_map->dev, submap->sgt.sgl,
                            submap->sgt.orig_nents,
-                           direction, dma_map->dma_attrs);
+                           direction,
+                           dma_map->dma_attrs |
+                           ((dma_map->cache_type != NV_MEMORY_CACHED) ?
+                             DMA_ATTR_SKIP_CPU_SYNC : 0));
     }
 }
 
