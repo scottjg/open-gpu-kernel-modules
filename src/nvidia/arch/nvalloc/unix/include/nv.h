@@ -941,6 +941,9 @@ static inline NvBool IS_IMEM_OFFSET(nv_state_t *nv, NvU64 offset, NvU64 length)
 #define NV_ALIGN_DOWN(v,g) ((v) & ~((g) - 1))
 #endif
 
+#define NV_OS_DMA_SYNC_TO_DEVICE       NVBIT(0)                                                // CPU flush
+#define NV_OS_DMA_SYNC_FROM_DEVICE     NVBIT(1)                                                // CPU invalidate
+#define NV_OS_DMA_SYNC_TO_FROM_DEVICE  (NV_OS_DMA_SYNC_TO_DEVICE | NV_OS_DMA_SYNC_FROM_DEVICE) // CPU flush + invalidate
 
 /*
  * driver internal interfaces
@@ -1005,6 +1008,8 @@ void*      NV_API_CALL  nv_dma_get_dev_pagemap   (NvU64);
 void       NV_API_CALL  nv_dma_put_dev_pagemap   (void *);
 NV_STATUS  NV_API_CALL  nv_dma_init_sysmem_window_for_fabric_access (nv_state_t *, NvU64, NvU64 *, NvU64 *, NvBool *);
 void       NV_API_CALL  nv_dma_destroy_sysmem_window_for_fabric_access (nv_state_t *, NvU64, NvU64);
+void       NV_API_CALL  nv_dma_sync              (nv_dma_device_t *, void *, NvU32);
+
 NvBool     NV_API_CALL  nv_grdma_pci_topology_supported(nv_state_t *, nv_dma_device_t *);
 NvBool     NV_API_CALL  nv_dma_is_map_resource_usable (nv_dma_device_t *);
 
