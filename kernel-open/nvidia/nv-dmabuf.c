@@ -1422,10 +1422,20 @@ nv_dma_buf_mmap(
 found_start_page:
 
     // RO and cache type settings
-    vma->vm_page_prot = nv_encode_caching(vma->vm_page_prot,
-                                          rm_disable_iomap_wc() ?
-                                              NV_MEMORY_UNCACHED :
-                                              priv->map_attrs.cache_type);
+    if (priv->map_attrs.memory_type == NV_MEMORY_TYPE_SYSTEM)
+    {
+        vma->vm_page_prot = nv_encode_caching_sysmem(vma->vm_page_prot,
+                                                     rm_disable_iomap_wc() ?
+                                                         NV_MEMORY_UNCACHED :
+                                                         priv->map_attrs.cache_type);
+    }
+    else
+    {
+        vma->vm_page_prot = nv_encode_caching(vma->vm_page_prot,
+                                              rm_disable_iomap_wc() ?
+                                                  NV_MEMORY_UNCACHED :
+                                                  priv->map_attrs.cache_type);
+    }
 
     if (priv->map_attrs.read_only_mem)
     {

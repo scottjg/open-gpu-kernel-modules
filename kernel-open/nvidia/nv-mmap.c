@@ -362,6 +362,18 @@ pgprot_t nv_encode_caching(
     return prot;
 }
 
+/* Like nv_encode_caching(), but for mappings of system memory. */
+pgprot_t nv_encode_caching_sysmem(
+    pgprot_t prot,
+    NvU32    cache_type
+)
+{
+    if (cache_type == NV_MEMORY_UNCACHED)
+        return NV_PGPROT_UNCACHED_SYSMEM(prot);
+
+    return nv_encode_caching(prot, cache_type);
+}
+
 static int nvidia_mmap_peer_io(
     struct vm_area_struct *vma,
     nv_alloc_t *at,
@@ -614,8 +626,8 @@ int nvidia_mmap_helper(
         }
         else
         {
-            vma->vm_page_prot = nv_encode_caching(vma->vm_page_prot,
-                                                  at->cache_type);
+            vma->vm_page_prot = nv_encode_caching_sysmem(vma->vm_page_prot,
+                                                         at->cache_type);
 
             NV_VMA_PRIVATE(vma) = at;
 

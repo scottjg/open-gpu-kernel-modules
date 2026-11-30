@@ -521,6 +521,21 @@ static inline pgprot_t pgprot_modify_writecombine(pgprot_t old_prot)
 #error "unsupported architecture"
 #endif
 
+/*
+ * Uncached mappings of system memory (as opposed to device memory).
+ *
+ * On 64-bit Arm, pgprot_noncached() yields a device memory mapping, which is
+ * not suitable for system memory (e.g. unaligned accesses and DC ZVA fault).
+ * Use a Normal non-cacheable mapping there instead. This matters on chipsets
+ * that are not I/O cache-coherent, where most RM allocations are uncached.
+ */
+#if defined(NVCPU_AARCH64)
+#define NV_PGPROT_UNCACHED_SYSMEM(old_prot)                                   \
+    __pgprot_modify((old_prot), PTE_ATTRINDX_MASK, PTE_ATTRINDX(MT_NORMAL_NC))
+#else
+#define NV_PGPROT_UNCACHED_SYSMEM(old_prot) pgprot_noncached(old_prot)
+#endif
+
 #define NV_IS_SUSER()                   capable(CAP_SYS_ADMIN)
 #define NV_MAY_SLEEP()                  (!irqs_disabled() && !in_interrupt() && !in_atomic())
 #define NV_MODULE_PARAMETER(x)          module_param(x, int, 0444)

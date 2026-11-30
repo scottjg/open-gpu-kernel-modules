@@ -1134,11 +1134,11 @@ static NvUPtr nv_vmap(struct page **pages, NvU32 page_count,
     if (unencrypted)
     {
         prot = cached ? nv_adjust_pgprot(PAGE_KERNEL) :
-                        nv_adjust_pgprot(pgprot_noncached(PAGE_KERNEL));
+                        nv_adjust_pgprot(NV_PGPROT_UNCACHED_SYSMEM(PAGE_KERNEL));
     }
     else
     {
-        prot = cached ? PAGE_KERNEL : pgprot_noncached(PAGE_KERNEL);
+        prot = cached ? PAGE_KERNEL : NV_PGPROT_UNCACHED_SYSMEM(PAGE_KERNEL);
     }
 #endif
     ptr = vmap(pages, page_count, VM_MAP, prot);
